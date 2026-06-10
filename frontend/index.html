@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portal Hospitalar</title>
+
+<style>
+body{
+    margin:0;
+    font-family: Arial, Helvetica, sans-serif;
+    height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    background: radial-gradient(circle at top, #0f2027, #203a43, #2c5364);
+}
+
+/* layout principal dividido */
+.wrapper{
+    width: 850px;
+    display:flex;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 25px 60px rgba(0,0,0,0.5);
+}
+
+/* lado esquerdo */
+.left{
+    flex:1;
+    background: linear-gradient(135deg,#00c6ff,#0072ff);
+    color:white;
+    padding:40px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+.left h1{
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.left p{
+    opacity:0.9;
+    line-height:1.5;
+}
+
+/* lado direito (login) */
+.right{
+    flex:1;
+    background:white;
+    padding:40px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+
+/* título login */
+.right h2{
+    text-align:center;
+    color:#243b55;
+    margin-bottom:20px;
+}
+
+/* inputs */
+input{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border-radius:10px;
+    border:1px solid #ccc;
+    outline:none;
+    transition:0.3s;
+}
+
+/* foco */
+input:focus{
+    border-color:#0072ff;
+    box-shadow:0 0 12px rgba(0,114,255,0.3);
+    transform: scale(1.02);
+}
+
+/* botão principal */
+button{
+    width:100%;
+    margin-top:15px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+
+    background: linear-gradient(90deg,#00c6ff,#0072ff);
+    color:white;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+
+    transition:0.3s;
+}
+
+/* hover */
+button:hover{
+    transform: scale(1.05);
+    box-shadow:0 10px 25px rgba(0,0,0,0.3);
+}
+
+/* pequenos cards de info */
+.cards{
+    margin-top:20px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
+.card{
+    background: rgba(255,255,255,0.15);
+    padding:10px;
+    border-radius:10px;
+    font-size:12px;
+}
+
+/* responsivo */
+@media (max-width: 900px){
+    .wrapper{
+        flex-direction:column;
+        width:90%;
+    }
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="wrapper">
+
+    <!-- LADO ESQUERDO (IDENTIDADE DO SISTEMA) -->
+    <div class="left">
+        <h1>🏥 Sistema Hospitalar</h1>
+        <p>
+            Plataforma de gestão hospitalar integrada para triagem,
+            atendimento e consultas médicas em tempo real.
+        </p>
+
+        <div class="cards">
+            <div class="card">⚡ Rápido</div>
+            <div class="card">🔐 Seguro</div>
+            <div class="card">📊 Organizado</div>
+            <div class="card">🏥 Completo</div>
+        </div>
+    </div>
+
+    <!-- LADO DIREITO (LOGIN) -->
+    <div class="right">
+
+        <h2>🔐 Acesso ao Sistema</h2>
+
+        <input id="usuario" placeholder="Usuário">
+        <input id="senha" type="password" placeholder="Senha">
+
+        <button onclick="login()">Entrar no sistema</button>
+
+    </div>
+
+</div>
+
+<script>
+function login() {
+
+    const usuario = document.getElementById("usuario").value;
+    const senha = document.getElementById("senha").value;
+
+    fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ usuario, senha })
+    })
+    .then(r => r.json())
+    .then(data => {
+
+        if (data.tipo === "triagem") {
+            location.href = "triagem.html";
+        }
+        else if (data.tipo === "medico") {
+            location.href = "medico.html";
+        }
+        else if (data.tipo === "atendimento") {
+            location.href = "atendimento.html";
+        }
+        else {
+            alert("Acesso inválido!");
+        }
+
+    })
+    .catch(() => {
+        alert("Erro no servidor!");
+    });
+
+}
+</script>
+
+</body>
+</html>

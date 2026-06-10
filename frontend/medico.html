@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel do Médico</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    padding:20px;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: #fff;
+}
+
+/* container */
+.container{
+    max-width: 950px;
+    margin:auto;
+}
+
+/* título */
+h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+/* cards */
+.card{
+    background: #ffffff;
+    color: #222;
+    padding:15px;
+    margin:12px 0;
+    border-radius:12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+    transition: 0.3s;
+}
+
+.card:hover{
+    transform: scale(1.02);
+}
+
+/* risco estilo “badge” */
+.verde{
+    background:#2ecc71;
+    color:white;
+    padding:5px 10px;
+    border-radius:8px;
+}
+
+.amarelo{
+    background:#f1c40f;
+    color:#222;
+    padding:5px 10px;
+    border-radius:8px;
+}
+
+.vermelho{
+    background:#e74c3c;
+    color:white;
+    padding:5px 10px;
+    border-radius:8px;
+}
+
+/* inputs */
+input, textarea{
+    width:100%;
+    padding:12px;
+    margin-top:8px;
+    border-radius:10px;
+    border:none;
+    outline:none;
+    box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+}
+
+/* botão */
+button{
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background: linear-gradient(90deg,#00c6ff,#0072ff);
+    color:white;
+    cursor:pointer;
+    margin-top:10px;
+    font-weight:bold;
+    transition:0.3s;
+}
+
+button:hover{
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+}
+
+/* seção consulta */
+.consulta{
+    background:#fff;
+    color:#222;
+    padding:20px;
+    border-radius:12px;
+    margin-top:25px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+}
+
+hr{
+    opacity:0.2;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>🏥 Painel do Médico</h2>
+
+<div id="triagens"></div>
+
+<div class="consulta">
+
+<h3>🩺 Consulta</h3>
+
+<input id="paciente" placeholder="Paciente">
+<input id="diagnostico" placeholder="Diagnóstico">
+<input id="medicacao" placeholder="Medicação">
+<textarea id="obs" placeholder="Observações"></textarea>
+
+<button onclick="salvar()">Salvar Consulta</button>
+
+</div>
+
+</div>
+
+<script>
+
+function carregar() {
+
+    fetch("http://localhost:3000/triagens")
+    .then(r => r.json())
+    .then(data => {
+
+        const div = document.getElementById("triagens");
+        div.innerHTML = "";
+
+        data.forEach(t => {
+
+            div.innerHTML += `
+                <div class="card">
+
+                    <h3>👤 ${t.nome}</h3>
+
+                    <p>🦠 <b>Sintoma:</b> ${t.sintoma}</p>
+
+                    <p>🌡️ <b>Temperatura:</b> ${t.temperatura}°C</p>
+
+                    <p><b>Risco:</b> <span class="${t.risco}">${t.risco.toUpperCase()}</span></p>
+
+                    <p>⚠️ <b>Alergia:</b> ${t.alergia || "Nenhuma"}</p>
+
+                    <p>📝 <b>Obs:</b> ${t.observacao || "Nenhuma"}</p>
+
+                    <button onclick="selecionar('${t.nome}', '${t.alergia || ''}')">
+                        Atender paciente
+                    </button>
+
+                </div>
+            `;
+        });
+    });
+}
+
+function selecionar(nome, alergia){
+
+    document.getElementById("paciente").value = nome;
+
+    if (alergia && alergia !== "Nenhuma") {
+        alert("⚠️ Atenção: paciente possui alergia a " + alergia);
+    }
+}
+
+function salvar(){
+
+    fetch("http://localhost:3000/consulta", {
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body: JSON.stringify({
+            paciente: document.getElementById("paciente").value,
+            diagnostico: document.getElementById("diagnostico").value,
+            medicacao: document.getElementById("medicacao").value,
+            obs: document.getElementById("obs").value
+        })
+    })
+    .then(() => alert("Consulta salva com sucesso!"));
+
+}
+
+carregar();
+
+</script>
+
+</body>
+</html>
